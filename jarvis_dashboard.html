@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. - STARK INDUSTRIES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --arc-blue: #00d4ff; --arc-glow: rgba(0, 212, 255, 0.6);
+            --stark-gold: #c9a84c; --stark-gold-glow: rgba(201, 168, 76, 0.5);
+            --dark-bg: #0a0a0f; --panel-bg: rgba(10, 15, 30, 0.85);
+            --border-glow: rgba(0, 212, 255, 0.3); --text-primary: #e0f7ff;
+            --text-secondary: #7a9db0; --danger: #ff4444; --danger-glow: rgba(255, 68, 68, 0.5);
+            --success: #00ff88; --success-glow: rgba(0, 255, 136, 0.5); --warning: #ffaa00;
+        }
+        body { font-family: 'Rajdhani', sans-serif; background: var(--dark-bg); color: var(--text-primary); overflow: hidden; height: 100vh; width: 100vw; }
+        .bg-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; background: radial-gradient(ellipse at 20% 50%, rgba(0, 100, 150, 0.15) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 40%), radial-gradient(ellipse at 50% 80%, rgba(201, 168, 76, 0.05) 0%, transparent 50%), linear-gradient(180deg, #0a0a0f 0%, #0d1520 30%, #0a0a0f 70%, #0d1520 100%); }
+        .grid-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background-image: linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px); background-size: 50px 50px; animation: gridMove 20s linear infinite; }
+        @keyframes gridMove { 0% { transform: perspective(500px) rotateX(60deg) translateY(0); } 100% { transform: perspective(500px) rotateX(60deg) translateY(50px); } }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .particle { position: absolute; width: 2px; height: 2px; background: var(--arc-blue); border-radius: 50%; animation: float 15s infinite ease-in-out; opacity: 0.6; box-shadow: 0 0 6px var(--arc-glow); }
+        @keyframes float { 0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 0.6; } 90% { opacity: 0.6; } 50% { transform: translateY(-10vh) scale(1); } }
+        .scan-line { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, transparent, var(--arc-blue), transparent); z-index: 100; animation: scanDown 8s linear infinite; box-shadow: 0 0 20px var(--arc-glow); opacity: 0.4; }
+        @keyframes scanDown { 0% { top: -3px; } 100% { top: 100vh; } }
+        .main-container { position: relative; z-index: 10; height: 100vh; display: grid; grid-template-columns: 280px 1fr 320px; grid-template-rows: 70px 1fr 180px; grid-template-areas: "header header header" "sidebar main right" "footer footer footer"; gap: 15px; padding: 15px; }
+        .glass-panel { background: var(--panel-bg); border: 1px solid var(--border-glow); border-radius: 12px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); position: relative; overflow: hidden; }
+        .glass-panel::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--arc-blue), transparent); opacity: 0.6; }
+        .glass-panel::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--arc-blue), transparent); opacity: 0.3; }
+        .corner-accent { position: absolute; width: 20px; height: 20px; border: 2px solid var(--arc-blue); opacity: 0.5; }
+        .corner-tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+        .corner-br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+        .header { grid-area: header; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        .logo-section { display: flex; align-items: center; gap: 15px; }
+        .arc-reactor { width: 45px; height: 45px; border-radius: 50%; background: radial-gradient(circle, var(--arc-blue) 0%, transparent 70%); box-shadow: 0 0 20px var(--arc-glow), 0 0 40px var(--arc-glow), inset 0 0 10px rgba(255,255,255,0.3); animation: pulse 2s ease-in-out infinite; position: relative; }
+        .arc-reactor::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; border-radius: 50%; background: white; box-shadow: 0 0 10px white; animation: pulseCore 1.5s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.05); opacity: 1; } }
+        @keyframes pulseCore { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.3); } }
+        .logo-text { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 700; letter-spacing: 4px; color: var(--arc-blue); text-shadow: 0 0 20px var(--arc-glow); }
+        .logo-sub { font-size: 0.65rem; letter-spacing: 6px; color: var(--text-secondary); margin-top: -2px; text-transform: uppercase; }
+        .status-bar { display: flex; align-items: center; gap: 25px; }
+        .status-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-secondary); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success-glow); animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .time-display { font-family: 'Orbitron', monospace; font-size: 1.1rem; color: var(--arc-blue); letter-spacing: 2px; text-shadow: 0 0 10px var(--arc-glow); }
+        .sidebar { grid-area: sidebar; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .sidebar-title { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; letter-spacing: 3px; color: var(--stark-gold); text-transform: uppercase; margin-bottom: 5px; text-shadow: 0 0 10px var(--stark-gold-glow); }
+        .sidebar-divider { height: 1px; background: linear-gradient(90deg, var(--stark-gold), transparent); margin: 5px 0; opacity: 0.5; }
+        .nav-btn { background: rgba(0, 212, 255, 0.05); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 8px; padding: 12px 15px; color: var(--text-primary); font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden; }
+        .nav-btn::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 3px; background: var(--arc-blue); opacity: 0; transition: opacity 0.3s; }
+        .nav-btn:hover { background: rgba(0, 212, 255, 0.15); border-color: var(--arc-blue); transform: translateX(5px); box-shadow: 0 0 15px rgba(0, 212, 255, 0.2); }
+        .nav-btn:hover::before { opacity: 1; }
+        .nav-btn.active { background: rgba(0, 212, 255, 0.2); border-color: var(--arc-blue); box-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+        .nav-btn.active::before { opacity: 1; }
+        .nav-icon { font-size: 1.2rem; width: 24px; text-align: center; }
+        .main-content { grid-area: main; padding: 25px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+        .main-content::-webkit-scrollbar { width: 4px; }
+        .main-content::-webkit-scrollbar-track { background: transparent; }
+        .main-content::-webkit-scrollbar-thumb { background: var(--arc-blue); border-radius: 2px; }
+        .section-title { font-family: 'Orbitron', sans-serif; font-size: 1rem; letter-spacing: 3px; color: var(--arc-blue); text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--arc-blue), transparent); opacity: 0.5; }
+        .command-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .cmd-btn { background: rgba(0, 212, 255, 0.08); border: 1px solid rgba(0, 212, 255, 0.25); border-radius: 10px; padding: 18px 12px; color: var(--text-primary); font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; overflow: hidden; text-align: center; min-height: 90px; justify-content: center; }
+        .cmd-btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent); transition: left 0.5s; }
+        .cmd-btn:hover::after { left: 100%; }
+        .cmd-btn:hover { background: rgba(0, 212, 255, 0.2); border-color: var(--arc-blue); transform: translateY(-3px) scale(1.02); box-shadow: 0 5px 25px rgba(0, 212, 255, 0.3), 0 0 40px rgba(0, 212, 255, 0.1); }
+        .cmd-btn:active { transform: translateY(-1px) scale(0.98); }
+        .cmd-btn .cmd-icon { font-size: 1.8rem; filter: drop-shadow(0 0 5px var(--arc-glow)); }
+        .cmd-btn.danger { background: rgba(255, 68, 68, 0.08); border-color: rgba(255, 68, 68, 0.25); }
+        .cmd-btn.danger:hover { background: rgba(255, 68, 68, 0.2); border-color: var(--danger); box-shadow: 0 5px 25px rgba(255, 68, 68, 0.3); }
+        .cmd-btn.gold { background: rgba(201, 168, 76, 0.08); border-color: rgba(201, 168, 76, 0.25); }
+        .cmd-btn.gold:hover { background: rgba(201, 168, 76, 0.2); border-color: var(--stark-gold); box-shadow: 0 5px 25px rgba(201, 168, 76, 0.3); }
+        .right-panel { grid-area: right; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .system-stats { display: flex; flex-direction: column; gap: 12px; }
+        .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0, 212, 255, 0.1); }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-family: 'Orbitron', monospace; font-size: 0.9rem; color: var(--arc-blue); text-shadow: 0 0 5px var(--arc-glow); }
+        .progress-bar { width: 100%; height: 6px; background: rgba(0, 212, 255, 0.1); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--arc-blue), var(--stark-gold)); border-radius: 3px; transition: width 1s ease; box-shadow: 0 0 10px var(--arc-glow); animation: shimmer 2s infinite; }
+        @keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+        .footer { grid-area: footer; padding: 20px 25px; display: flex; flex-direction: column; gap: 12px; }
+        .chat-history { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 100px; padding-right: 5px; }
+        .chat-history::-webkit-scrollbar { width: 3px; }
+        .chat-history::-webkit-scrollbar-thumb { background: var(--arc-blue); border-radius: 2px; }
+        .chat-msg { padding: 8px 14px; border-radius: 8px; font-size: 0.9rem; animation: fadeInUp 0.3s ease; max-width: 90%; }
+        .chat-msg.user { background: rgba(0, 212, 255, 0.15); border-left: 3px solid var(--arc-blue); align-self: flex-end; margin-left: auto; }
+        .chat-msg.jarvis { background: rgba(201, 168, 76, 0.1); border-left: 3px solid var(--stark-gold); align-self: flex-start; }
+        .chat-msg.jarvis.speaking { animation: pulseBorder 1s infinite; }
+        @keyframes pulseBorder { 0%, 100% { border-left-color: var(--stark-gold); } 50% { border-left-color: var(--arc-blue); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .input-area { display: flex; gap: 12px; align-items: center; }
+        .cmd-input { flex: 1; background: rgba(0, 212, 255, 0.05); border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 10px; padding: 14px 18px; color: var(--text-primary); font-family: 'Rajdhani', sans-serif; font-size: 1rem; outline: none; transition: all 0.3s; }
+        .cmd-input:focus { border-color: var(--arc-blue); box-shadow: 0 0 20px rgba(0, 212, 255, 0.2); background: rgba(0, 212, 255, 0.1); }
+        .cmd-input::placeholder { color: var(--text-secondary); font-style: italic; }
+        .send-btn { background: linear-gradient(135deg, var(--arc-blue), #0088cc); border: none; border-radius: 10px; padding: 14px 24px; color: white; font-family: 'Orbitron', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; text-transform: uppercase; box-shadow: 0 0 20px var(--arc-glow); }
+        .send-btn:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--arc-glow); }
+        .send-btn:active { transform: scale(0.95); }
+        .voice-btn { background: rgba(0, 212, 255, 0.1); border: 1px solid var(--arc-blue); border-radius: 10px; padding: 14px 18px; color: var(--arc-blue); font-size: 1.2rem; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .voice-btn:hover { background: rgba(0, 212, 255, 0.2); box-shadow: 0 0 15px var(--arc-glow); }
+        .voice-btn.recording { background: rgba(255, 68, 68, 0.2); border-color: var(--danger); animation: pulse 1s infinite; }
+        .loading-ring { display: none; width: 30px; height: 30px; border: 2px solid transparent; border-top-color: var(--arc-blue); border-right-color: var(--stark-gold); border-radius: 50%; animation: spin 1s linear infinite; }
+        .loading-ring.active { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .toast-container { position: fixed; top: 80px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: var(--panel-bg); border: 1px solid var(--arc-blue); border-radius: 10px; padding: 15px 20px; min-width: 250px; backdrop-filter: blur(20px); animation: slideInRight 0.4s ease, fadeOut 0.4s ease 3s forwards; box-shadow: 0 0 20px rgba(0, 212, 255, 0.2); display: flex; align-items: center; gap: 12px; }
+        .toast.success { border-color: var(--success); box-shadow: 0 0 20px var(--success-glow); }
+        .toast.error { border-color: var(--danger); box-shadow: 0 0 20px var(--danger-glow); }
+        .toast.warning { border-color: var(--warning); }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+        .armor-display { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .armor-stat { background: rgba(0, 212, 255, 0.05); border: 1px solid rgba(0, 212, 255, 0.15); border-radius: 8px; padding: 10px; text-align: center; }
+        .armor-stat-label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .armor-stat-value { font-family: 'Orbitron', monospace; font-size: 1.1rem; color: var(--arc-blue); margin-top: 4px; }
+        .connection-status { position: fixed; top: 15px; right: 15px; z-index: 1000; padding: 8px 16px; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; backdrop-filter: blur(10px); border: 1px solid; transition: all 0.3s; }
+        .connection-status.connected { background: rgba(0, 255, 136, 0.1); border-color: var(--success); color: var(--success); box-shadow: 0 0 10px var(--success-glow); }
+        .connection-status.disconnected { background: rgba(255, 68, 68, 0.1); border-color: var(--danger); color: var(--danger); box-shadow: 0 0 10px var(--danger-glow); animation: pulse 2s infinite; }
+        @media (max-width: 1200px) { .main-container { grid-template-columns: 240px 1fr 280px; } }
+        @media (max-width: 900px) { .main-container { grid-template-columns: 1fr; grid-template-rows: 70px auto 1fr 200px; grid-template-areas: "header" "sidebar" "main" "footer"; overflow-y: auto; } .right-panel { display: none; } .sidebar { flex-direction: row; flex-wrap: wrap; } .nav-btn { flex: 1; min-width: 120px; } }
+    </style>
+</head>
+<body>
+    <div class="bg-container"></div>
+    <div class="grid-overlay"></div>
+    <div class="particles" id="particles"></div>
+    <div class="scan-line"></div>
+    <div class="connection-status disconnected" id="connStatus">Backend: DISCONNECTED</div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="main-container">
+        <div class="header glass-panel">
+            <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+            <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+            <div class="logo-section">
+                <div class="arc-reactor"></div>
+                <div><div class="logo-text">J.A.R.V.I.S.</div><div class="logo-sub">STARK INDUSTRIES</div></div>
+            </div>
+            <div class="status-bar">
+                <div class="status-item"><div class="status-dot"></div><span>ONLINE</span></div>
+                <div class="status-item"><span id="batteryLevel">--%</span></div>
+                <div class="status-item"><span id="cpuTemp">--°C</span></div>
+                <div class="time-display" id="clock">00:00:00</div>
+            </div>
+        </div>
+
+        <div class="sidebar glass-panel">
+            <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+            <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+            <div class="sidebar-title">⚡ Quick Access</div>
+            <div class="sidebar-divider"></div>
+            <button class="nav-btn active" onclick="switchTab('apps', this)"><span class="nav-icon">🖥️</span><span>Applications</span></button>
+            <button class="nav-btn" onclick="switchTab('system', this)"><span class="nav-icon">⚙️</span><span>System Control</span></button>
+            <button class="nav-btn" onclick="switchTab('armor', this)"><span class="nav-icon">🤖</span><span>Armor Systems</span></button>
+            <button class="nav-btn" onclick="switchTab('media', this)"><span class="nav-icon">🎵</span><span>Media & Web</span></button>
+            <button class="nav-btn" onclick="switchTab('google', this)"><span class="nav-icon">🔍</span><span>Google Access</span></button>
+            <button class="nav-btn" onclick="switchTab('security', this)"><span class="nav-icon">🔒</span><span>Security</span></button>
+
+            <div class="sidebar-title" style="margin-top:20px">📊 System Status</div>
+            <div class="sidebar-divider"></div>
+            <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.8">
+                <div>CPU: <span id="cpuUsage" style="color:var(--arc-blue)">--%</span></div>
+                <div>RAM: <span id="ramUsage" style="color:var(--arc-blue)">--%</span></div>
+                <div>Disk: <span id="diskUsage" style="color:var(--arc-blue)">--%</span></div>
+                <div>Network: <span id="netStatus" style="color:var(--success)">Connected</span></div>
+                <div>Uptime: <span id="uptime" style="color:var(--arc-blue)">--</span></div>
+            </div>
+        </div>
+
+        <div class="main-content glass-panel" id="mainContent">
+            <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+            <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+            <div class="section-title" id="sectionTitle">🖥️ Applications</div>
+            <div class="command-grid" id="commandGrid"></div>
+        </div>
+
+        <div class="right-panel glass-panel">
+            <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+            <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+            <div class="sidebar-title">🤖 Armor Status</div>
+            <div class="sidebar-divider"></div>
+            <div class="armor-display">
+                <div class="armor-stat"><div class="armor-stat-label">Arc Reactor</div><div class="armor-stat-value" id="arcReactor">100%</div></div>
+                <div class="armor-stat"><div class="armor-stat-label">Integrity</div><div class="armor-stat-value" id="armorIntegrity">100%</div></div>
+                <div class="armor-stat"><div class="armor-stat-label">Repulsors</div><div class="armor-stat-value" id="repulsors">100%</div></div>
+                <div class="armor-stat"><div class="armor-stat-label">Flight</div><div class="armor-stat-value" id="flightSys">ONLINE</div></div>
+            </div>
+            <div class="sidebar-title" style="margin-top:15px">📡 Environment</div>
+            <div class="sidebar-divider"></div>
+            <div class="system-stats">
+                <div class="stat-row"><span class="stat-label">Temperature</span><span class="stat-value" id="envTemp">24°C</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+                <div class="stat-row"><span class="stat-label">Humidity</span><span class="stat-value" id="envHumidity">45%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+                <div class="stat-row"><span class="stat-label">Air Quality</span><span class="stat-value" id="envAir">Optimal</span></div>
+                <div class="stat-row"><span class="stat-label">Threat Level</span><span class="stat-value" style="color:var(--success)" id="threatLevel">0/10</span></div>
+            </div>
+        </div>
+
+        <div class="footer glass-panel">
+            <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+            <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+            <div class="chat-history" id="chatHistory">
+                <div class="chat-msg jarvis"><strong>JARVIS:</strong> Welcome back, Sir. System connected to backend. How may I assist you today?</div>
+            </div>
+            <div class="input-area">
+                <input type="text" class="cmd-input" id="cmdInput" placeholder="Enter command or speak to JARVIS..." onkeypress="if(event.key==='Enter')sendCommand()">
+                <div class="loading-ring" id="loadingRing"></div>
+                <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice Input">🎤</button>
+                <button class="send-btn" onclick="sendCommand()">EXECUTE</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.protocol === 'file:') ? 'http://localhost:5000' : '';
+        let backendConnected = false;
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                p.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        async function checkConnection() {
+            try {
+                const res = await fetch(API_BASE + '/', { method: 'GET', mode: 'cors', cache: 'no-cache' });
+                if (res.ok) {
+                    if (!backendConnected) {
+                        backendConnected = true;
+                        document.getElementById('connStatus').textContent = 'Backend: CONNECTED';
+                        document.getElementById('connStatus').className = 'connection-status connected';
+                        showToast('Connected to JARVIS backend', 'success');
+                    }
+                } else { throw new Error('Not OK'); }
+            } catch (e) {
+                if (backendConnected) {
+                    backendConnected = false;
+                    document.getElementById('connStatus').textContent = 'Backend: DISCONNECTED';
+                    document.getElementById('connStatus').className = 'connection-status disconnected';
+                    showToast('Backend disconnected. Run: python jarvis_backend.py', 'error');
+                }
+            }
+        }
+        setInterval(checkConnection, 3000);
+        checkConnection();
+
+        const tabs = {
+            apps: {
+                title: '\ud83d\udda5\ufe0f Applications',
+                commands: [
+                    {icon: '\ud83d\udcdd', name: 'Notepad', cmd: 'open_notepad'},
+                    {icon: '\ud83c\udf10', name: 'Chrome', cmd: 'open_chrome'},
+                    {icon: '\ud83e\uddee', name: 'Calculator', cmd: 'open_calculator'},
+                    {icon: '\ud83d\udcc1', name: 'File Explorer', cmd: 'open_file_explorer'},
+                    {icon: '\ud83d\udcca', name: 'Task Manager', cmd: 'open_task_manager'},
+                    {icon: '\u2699\ufe0f', name: 'Settings', cmd: 'open_settings'},
+                    {icon: '\ud83d\udcbb', name: 'VS Code', cmd: 'open_vscode'},
+                    {icon: '\u2328\ufe0f', name: 'Terminal', cmd: 'open_cmd'},
+                    {icon: '\ud83c\udfa8', name: 'Paint', cmd: 'open_paint'},
+                    {icon: '\ud83d\udcc4', name: 'Word', cmd: 'open_word'},
+                    {icon: '\ud83d\udcc8', name: 'Excel', cmd: 'open_excel'},
+                    {icon: '\ud83d\udcfd\ufe0f', name: 'PowerPoint', cmd: 'open_powerpoint'},
+                ]
+            },
+            system: {
+                title: '\u2699\ufe0f System Control',
+                commands: [
+                    {icon: '\ud83d\udcf8', name: 'Screenshot', cmd: 'take_screenshot'},
+                    {icon: '\ud83d\udd0a', name: 'Volume Up', cmd: 'volume_up'},
+                    {icon: '\ud83d\udd09', name: 'Volume Down', cmd: 'volume_down'},
+                    {icon: '\ud83d\udd07', name: 'Mute', cmd: 'mute'},
+                    {icon: '\ud83d\udd14', name: 'Unmute', cmd: 'unmute'},
+                    {icon: '\ud83d\udd0b', name: 'Battery Info', cmd: 'battery_status'},
+                    {icon: '\ud83d\udcf6', name: 'WiFi Info', cmd: 'wifi_info'},
+                    {icon: '\ud83d\udcbe', name: 'System Info', cmd: 'system_info'},
+                    {icon: '\ud83d\udcc2', name: 'List Files', cmd: 'list_files'},
+                    {icon: '\ud83d\uddd1\ufe0f', name: 'Empty Recycle', cmd: 'empty_recycle'},
+                    {icon: '\ud83d\udd12', name: 'Lock PC', cmd: 'lock_pc'},
+                    {icon: '\ud83d\udca4', name: 'Sleep', cmd: 'sleep_pc'},
+                ]
+            },
+            armor: {
+                title: '\ud83e\udd16 Armor Systems',
+                commands: [
+                    {icon: '\ud83d\udee1\ufe0f', name: 'Deploy Suit', cmd: 'deploy_armor', class: 'gold'},
+                    {icon: '\ud83d\udd27', name: 'Diagnostics', cmd: 'run_diagnostics', class: 'gold'},
+                    {icon: '\u26a1', name: 'Arc Reactor', cmd: 'arc_status', class: 'gold'},
+                    {icon: '\ud83d\udce1', name: 'Suit Status', cmd: 'suit_status', class: 'gold'},
+                    {icon: '\ud83c\udf21\ufe0f', name: 'Environment', cmd: 'environment', class: 'gold'},
+                    {icon: '\u2764\ufe0f', name: 'Vitals', cmd: 'vitals', class: 'gold'},
+                    {icon: '\u26a0\ufe0f', name: 'Threat Scan', cmd: 'threat_scan', class: 'gold'},
+                    {icon: '\ud83c\udf89', name: 'House Party', cmd: 'house_party', class: 'gold'},
+                    {icon: '\ud83d\udca5', name: 'Clean Slate', cmd: 'clean_slate', class: 'danger'},
+                    {icon: '\ud83d\udd3b', name: 'Power Down', cmd: 'power_down', class: 'danger'},
+                ]
+            },
+            media: {
+                title: '\ud83c\udfb5 Media & Web',
+                commands: [
+                    {icon: '\u25b6\ufe0f', name: 'YouTube', cmd: 'open_youtube'},
+                    {icon: '\ud83c\udfb5', name: 'Spotify', cmd: 'open_spotify'},
+                    {icon: '\ud83d\udd0d', name: 'Google Search', cmd: 'search_google'},
+                    {icon: '\ud83c\udfae', name: 'Play Music', cmd: 'play_music'},
+                    {icon: '\ud83d\udcfa', name: 'Netflix', cmd: 'open_netflix'},
+                    {icon: '\ud83d\udce7', name: 'Gmail', cmd: 'open_gmail'},
+                    {icon: '\ud83d\udcac', name: 'WhatsApp', cmd: 'open_whatsapp'},
+                    {icon: '\ud83d\udcf7', name: 'Instagram', cmd: 'open_instagram'},
+                    {icon: '\ud83d\udc26', name: 'Twitter', cmd: 'open_twitter'},
+                    {icon: '\ud83d\udcbb', name: 'GitHub', cmd: 'open_github'},
+                    {icon: '\ud83d\udcda', name: 'ChatGPT', cmd: 'open_chatgpt'},
+                    {icon: '\ud83c\udf10', name: 'Open URL', cmd: 'open_url'},
+                ]
+            },
+            google: {
+                title: '\ud83d\udd0d Full Google Access',
+                commands: [
+                    {icon: '\ud83d\udd0d', name: 'Google Search', cmd: 'search_google'},
+                    {icon: '\ud83d\udce7', name: 'Gmail', cmd: 'open_gmail'},
+                    {icon: '\u2601\ufe0f', name: 'Google Drive', cmd: 'open_google_drive'},
+                    {icon: '\ud83d\uddfa\ufe0f', name: 'Google Maps', cmd: 'open_google_maps'},
+                    {icon: '\ud83d\udcc5', name: 'Calendar', cmd: 'open_google_calendar'},
+                    {icon: '\ud83c\udf10', name: 'Translate', cmd: 'open_google_translate'},
+                    {icon: '\ud83d\udcdd', name: 'Google Docs', cmd: 'open_google_docs'},
+                    {icon: '\ud83d\udcca', name: 'Google Sheets', cmd: 'open_google_sheets'},
+                    {icon: '\ud83d\udcf7', name: 'Google Photos', cmd: 'open_google_photos'},
+                    {icon: '\u25b6\ufe0f', name: 'YouTube Search', cmd: 'search_youtube'},
+                    {icon: '\ud83d\uddbc\ufe0f', name: 'Image Search', cmd: 'search_images'},
+                    {icon: '\ud83d\udd17', name: 'Open URL', cmd: 'open_url'},
+                ]
+            },
+            security: {
+                title: '\ud83d\udd12 Security',
+                commands: [
+                    {icon: '\ud83d\udd10', name: 'Lock PC', cmd: 'lock_pc'},
+                    {icon: '\ud83d\udeaa', name: 'Log Out', cmd: 'logout'},
+                    {icon: '\ud83d\udee1\ufe0f', name: 'Firewall', cmd: 'firewall'},
+                    {icon: '\ud83d\udd0d', name: 'Virus Scan', cmd: 'virus_scan'},
+                    {icon: '\ud83d\udccb', name: 'Process List', cmd: 'process_list'},
+                    {icon: '\ud83d\udd12', name: 'Encrypt File', cmd: 'encrypt_file'},
+                    {icon: '\ud83d\udd13', name: 'Decrypt File', cmd: 'decrypt_file'},
+                    {icon: '\ud83d\udcf8', name: 'Camera', cmd: 'open_camera'},
+                    {icon: '\ud83c\udf10', name: 'IP Config', cmd: 'ipconfig'},
+                    {icon: '\ud83d\udd25', name: 'Shutdown', cmd: 'shutdown', class: 'danger'},
+                    {icon: '\ud83d\udd04', name: 'Restart', cmd: 'restart', class: 'danger'},
+                ]
+            }
+        };
+
+        let currentTab = 'apps';
+        function switchTab(tabName, btn) {
+            currentTab = tabName;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const tab = tabs[tabName];
+            document.getElementById('sectionTitle').textContent = tab.title;
+            const grid = document.getElementById('commandGrid');
+            grid.innerHTML = tab.commands.map(cmd => 
+                '<button class="cmd-btn ' + (cmd.class || '') + '" onclick="executeCommand(\'' + cmd.cmd + '\')">' +
+                    '<span class="cmd-icon">' + cmd.icon + '</span>' +
+                    '<span>' + cmd.name + '</span>' +
+                '</button>'
+            ).join('');
+            showToast('Switched to ' + tab.title, 'success');
+        }
+        switchTab('apps', document.querySelector('.nav-btn'));
+
+        async function executeCommand(cmd) {
+            const loading = document.getElementById('loadingRing');
+            loading.classList.add('active');
+            addChatMessage('user', 'Command: ' + cmd);
+
+            if (!backendConnected) {
+                loading.classList.remove('active');
+                const msg = 'Backend not connected. Please run: python jarvis_backend.py';
+                addChatMessage('jarvis', msg, true);
+                showToast(msg, 'error');
+                speakText(msg);
+                return;
+            }
+
+            try {
+                const res = await fetch(API_BASE + '/api/command', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command: cmd })
+                });
+                const data = await res.json();
+                loading.classList.remove('active');
+                if (data.success) {
+                    addChatMessage('jarvis', data.response, true);
+                    showToast(data.response, 'success');
+                    speakText(data.response);
+                } else {
+                    addChatMessage('jarvis', 'Error: ' + (data.error || 'Unknown error'), true);
+                    showToast(data.error || 'Command failed', 'error');
+                }
+            } catch (e) {
+                loading.classList.remove('active');
+                const msg = 'Failed to reach backend. Is it running?';
+                addChatMessage('jarvis', msg, true);
+                showToast(msg, 'error');
+            }
+        }
+
+        async function sendCommand() {
+            const input = document.getElementById('cmdInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            addChatMessage('user', text);
+
+            if (!backendConnected) {
+                const msg = 'Backend not connected. Please run: python jarvis_backend.py';
+                addChatMessage('jarvis', msg, true);
+                showToast(msg, 'error');
+                speakText(msg);
+                return;
+            }
+
+            const loading = document.getElementById('loadingRing');
+            loading.classList.add('active');
+            try {
+                const res = await fetch(API_BASE + '/api/command', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command: text })
+                });
+                const data = await res.json();
+                loading.classList.remove('active');
+                if (data.success) {
+                    addChatMessage('jarvis', data.response, true);
+                    showToast(data.response, 'success');
+                    speakText(data.response);
+                } else {
+                    addChatMessage('jarvis', 'Error: ' + (data.error || 'Unknown'), true);
+                    showToast(data.error || 'Failed', 'error');
+                }
+            } catch (e) {
+                loading.classList.remove('active');
+                const msg = 'Backend connection failed.';
+                addChatMessage('jarvis', msg, true);
+                showToast(msg, 'error');
+            }
+        }
+
+        function addChatMessage(type, text, animate) {
+            const history = document.getElementById('chatHistory');
+            const msg = document.createElement('div');
+            msg.className = 'chat-msg ' + type;
+            msg.innerHTML = '<strong>' + (type === 'jarvis' ? 'JARVIS' : 'YOU') + ':</strong> ' + text;
+            if (animate) { msg.classList.add('speaking'); setTimeout(function() { msg.classList.remove('speaking'); }, 2000); }
+            history.appendChild(msg);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        let speechSynth = window.speechSynthesis;
+        let voices = [];
+        function loadVoices() { voices = speechSynth.getVoices(); }
+        if (speechSynth.onvoiceschanged !== undefined) { speechSynth.onvoiceschanged = loadVoices; }
+        loadVoices();
+        function speakText(text) {
+            if (!speechSynth || !text) return;
+            speechSynth.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0; utterance.pitch = 0.9; utterance.volume = 1.0;
+            const britishVoice = voices.find(v => v.name.includes('UK') || v.name.includes('British') || v.name.includes('Daniel') || v.name.includes('Google UK English Male'));
+            if (britishVoice) utterance.voice = britishVoice;
+            speechSynth.speak(utterance);
+        }
+
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false; recognition.interimResults = false; recognition.lang = 'en-US';
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('cmdInput').value = transcript;
+                sendCommand();
+            };
+            recognition.onerror = function(event) {
+                console.error('Voice recognition error:', event.error);
+                showToast('Voice recognition error. Please try again.', 'error');
+                document.getElementById('voiceBtn').classList.remove('recording');
+            };
+            recognition.onend = function() { document.getElementById('voiceBtn').classList.remove('recording'); };
+        }
+        function toggleVoice() {
+            if (!recognition) { showToast('Voice recognition not supported. Use Chrome.', 'error'); return; }
+            const btn = document.getElementById('voiceBtn');
+            if (btn.classList.contains('recording')) { recognition.stop(); btn.classList.remove('recording'); }
+            else { recognition.start(); btn.classList.add('recording'); showToast('Listening... Speak now, Sir.', 'warning'); }
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + (type || 'success');
+            const icons = { success: '\u2705', error: '\u274c', warning: '\u26a0\ufe0f' };
+            toast.innerHTML = '<span>' + (icons[type] || '\u2139\ufe0f') + '</span><span>' + message + '</span>';
+            container.appendChild(toast);
+            setTimeout(function() { toast.remove(); }, 3500);
+        }
+
+        async function updateSystemStats() {
+            if (!backendConnected) return;
+            try {
+                const res = await fetch(API_BASE + '/api/system');
+                const data = await res.json();
+                if (data.success && data.stats) {
+                    const s = data.stats;
+                    document.getElementById('cpuUsage').textContent = (s.cpu !== 'N/A' ? s.cpu + '%' : '--%');
+                    document.getElementById('ramUsage').textContent = (s.ram !== 'N/A' ? s.ram + '%' : '--%');
+                    document.getElementById('diskUsage').textContent = (s.disk !== 'N/A' ? s.disk + '%' : '--%');
+                    document.getElementById('batteryLevel').textContent = (s.battery !== 'N/A' ? s.battery + '%' : '--%');
+                    document.getElementById('cpuTemp').textContent = (s.cpu_temp !== 'N/A' ? s.cpu_temp + '\u00b0C' : '--\u00b0C');
+                    document.getElementById('uptime').textContent = (s.uptime !== 'N/A' ? s.uptime : '--');
+                }
+            } catch (e) {}
+        }
+        setInterval(updateSystemStats, 2000);
+        updateSystemStats();
+
+        async function updateArmorStatus() {
+            if (!backendConnected) return;
+            try {
+                const res = await fetch(API_BASE + '/api/status');
+                const data = await res.json();
+                if (data.success && data.armor) {
+                    const a = data.armor;
+                    document.getElementById('arcReactor').textContent = (a.arc_reactor_output ? a.arc_reactor_output.toFixed(1) + ' GJ' : '0%');
+                    document.getElementById('armorIntegrity').textContent = a.integrity + '%';
+                    document.getElementById('repulsors').textContent = a.repulsors + '%';
+                    document.getElementById('flightSys').textContent = a.flight;
+                    document.getElementById('threatLevel').textContent = data.threat_level + '/10';
+                    document.getElementById('threatLevel').style.color = data.threat_level > 5 ? 'var(--danger)' : 'var(--success)';
+                }
+            } catch (e) {}
+        }
+        setInterval(updateArmorStatus, 3000);
+        updateArmorStatus();
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') { document.getElementById('cmdInput').focus(); }
+            if (e.ctrlKey && e.key === 'Enter') { sendCommand(); }
+        });
+
+        setTimeout(function() {
+            speakText('Welcome back, Sir. JARVIS web interface is online and connected to backend.');
+        }, 2000);
+    </script>
+</body>
+</html>
